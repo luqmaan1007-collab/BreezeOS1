@@ -75,7 +75,25 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux syslinux-common syslinux-utils cpio dctrl-tools zstd
+            isolinux syslinux syslinux-common syslinux-utils cpio dctrl-tools zstd librsvg2-bin
+          # Current librsvg ships rsvg-convert, while this live-build version
+          # still probes for the removed /usr/bin/rsvg command and uses its
+          # legacy INPUT OUTPUT syntax. Translate the final argument to -o.
+          sudo tee /usr/bin/rsvg >/dev/null <<'RSVG'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if (( $# < 2 )); then
+            echo "Usage: rsvg [rsvg-convert options] INPUT OUTPUT" >&2
+            exit 2
+          fi
+          output="${!#}"
+          set -- "${@:1:$(($# - 1))}"
+          exec /usr/bin/rsvg-convert "$@" -o "$output"
+          RSVG
+          sudo chmod 755 /usr/bin/rsvg
+          echo "Host librsvg compatibility executable:"
+          test -x /usr/bin/rsvg
+          command -v rsvg-convert
           echo "Host isohybrid executable:"
           command -v isohybrid
           dpkg-query -S "$(command -v isohybrid)"
