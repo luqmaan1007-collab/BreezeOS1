@@ -169,7 +169,7 @@ jobs:
           done < <(find "$syslinux_bios_modules" -maxdepth 1 -type f -name '*.c32' -print)
           test -s config/bootloaders/isolinux/ldlinux.c32
           echo "ISOLINUX modules staged:"
-          find config/bootloaders/isolinux -maxdepth 1 -type f -printf '%s\\n' | sort
+          ls -1 config/bootloaders/isolinux
           command -v isohybrid
 
           # Build the binary ISO stage on the runner host, not inside chroot.
