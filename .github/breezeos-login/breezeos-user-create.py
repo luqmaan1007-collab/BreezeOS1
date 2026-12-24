@@ -25,9 +25,9 @@ admin = bool(data.get("admin", False))
 
 if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", username):
     fail("Invalid username.")
-if len(fullname) > 64 or any(ch in fullname for ch in "\\r\\n"):
+if len(fullname) > 64 or any(ch in fullname for ch in "\r\n"):
     fail("Invalid display name.")
-if len(password) < 10 or len(password) > 128 or any(ch in password for ch in "\\r\\n"):
+if len(password) < 10 or len(password) > 128 or any(ch in password for ch in "\r\n"):
     fail("Password must contain 10–128 characters and no line breaks.")
 try:
     pwd.getpwnam(username)
