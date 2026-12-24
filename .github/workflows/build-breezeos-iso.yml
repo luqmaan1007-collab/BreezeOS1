@@ -1,0 +1,96 @@
+name: Build breezeOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "breezeOS-file-click-support.zip"
+      - "breezeOS/**"
+      - ".github/workflows/build-breezeos-iso.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: breezeos-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Debian Live ISO (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and unpack uploaded project ZIP
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f breezeOS-file-click-support.zip
+          mkdir -p breezeOS
+          unzip -oq breezeOS-file-click-support.zip -d breezeOS
+          test -f breezeOS/config/package-lists/breezeos.list.chroot
+          test -f breezeOS/auto/config
+          echo "Unpacked project files:"
+          find breezeOS -type f | sort
+
+      - name: Add Waydroid installer and desktop integration
+        shell: bash
+        run: |
+          set -euxo pipefail
+          install -Dm755 breezeOS/waydroid/install-waydroid.sh \
+            breezeOS/config/includes.chroot/usr/local/sbin/breezeos-waydroid-install
+          install -Dm755 breezeOS/waydroid/install-apk.sh \
+            breezeOS/config/includes.chroot/usr/local/bin/breezeos-install-apk
+          install -Dm644 breezeOS/waydroid/breezeos-waydroid-setup.desktop \
+            breezeOS/config/includes.chroot/usr/share/applications/breezeos-waydroid-setup.desktop
+          install -Dm644 breezeOS/waydroid/breezeos-wayland.desktop \
+            breezeOS/config/includes.chroot/usr/share/wayland-sessions/breezeos-wayland.desktop
+          cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
+          # Waydroid prerequisites and Wayland compositor/session
+          dbus-user-session
+          ca-certificates
+          labwc
+          wayland-protocols
+          xwayland
+          PACKAGES
+
+      - name: Install live-build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
+            isolinux syslinux-common
+
+      - name: Configure and build ISO
+        working-directory: breezeOS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # Configure directly: the ZIP's auto/config is preserved as project
+          # source, while the CI invocation avoids depending on its line endings.
+          sudo lb config \
+            --mode debian \
+            --distribution stable \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --bootloaders "grub-efi grub-pc" \
+            --archive-areas "main contrib non-free-firmware" \
+            --apt-recommends true \
+            --apt-indices true \
+            --memtest none
+          sudo lb build
+          sudo chown -R "$USER":"$USER" .
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: breezeOS-amd64-ISO
+          path: |
+            breezeOS/*.iso
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=breezeOS Waydroid Setup
+Comment=Install and initialize Android app support
+Exec=xfce4-terminal --hold --command "sudo /usr/local/sbin/breezeos-waydroid-install"
+Icon=phone
+Terminal=false
+Categories=System;Emulator;

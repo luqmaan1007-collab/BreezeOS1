@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=breezeOS Wayland (labwc)
+Comment=Wayland session for Waydroid
+Exec=labwc
+Type=Application
+DesktopNames=wlroots
