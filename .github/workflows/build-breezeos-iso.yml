@@ -71,8 +71,16 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          # Configure directly: the ZIP's auto/config is preserved as project
-          # source, while the CI invocation avoids depending on its line endings.
+          # ZIP archives created on Windows can leave CRLF line endings in
+          # auto/config. Normalize it and ensure the script is executable
+          # before live-build tries to invoke it.
+          test -f auto/config
+          sed -i 's/\r$//' auto/config
+          sed -i '1s/^\xef\xbb\xbf//' auto/config
+          chmod 755 auto/config
+          echo "auto/config first line:"
+          head -n 1 auto/config
+          file auto/config
           sudo lb config \
             --mode debian \
             --distribution stable \
