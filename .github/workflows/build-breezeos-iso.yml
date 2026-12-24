@@ -42,7 +42,9 @@ jobs:
           set -euxo pipefail
           packages="breezeOS/config/package-lists/breezeos.list.chroot"
           sed -i -E '/^(policykit-1|software-properties-gtk|libinput-gestures|florence)$/d' "$packages"
-          printf '\n# Debian stable package replacements\npolkitd\nonboard\n' >> "$packages"
+          printf '\n# Debian stable package replacements\npolkitd\nonboard\nzstd\n' >> "$packages"
+          grep -qx zstd "$packages"
+          echo "zstd package enabled in the live system image"
 
       - name: Add Waydroid installer and desktop integration
         shell: bash
