@@ -74,6 +74,9 @@ jobs:
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common syslinux-utils cpio
+          echo "Host isohybrid executable:"
+          command -v isohybrid
+          dpkg-query -S "$(command -v isohybrid)"
 
       - name: Patch live-build Contents index URL
         shell: bash
@@ -100,6 +103,7 @@ jobs:
             --architectures amd64 \
             --binary-images iso-hybrid \
             --initsystem systemd \
+            --build-with-chroot false \
             --archive-areas "main contrib non-free-firmware" \
             --apt-recommends false \
             --apt-indices true \
@@ -129,6 +133,8 @@ jobs:
           install -Dm644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
           command -v isohybrid
 
+          # Build the binary ISO stage on the runner host, not inside chroot.
+          # isohybrid is installed on the runner by syslinux-utils above.
           sudo lb build
           sudo chown -R "$USER":"$USER" .
 
