@@ -33,7 +33,6 @@ jobs:
           mkdir -p breezeOS
           unzip -oq breezeOS-file-click-support.zip -d breezeOS
           test -f breezeOS/config/package-lists/breezeos.list.chroot
-          test -f breezeOS/auto/config
           echo "Unpacked project files:"
           find breezeOS -type f | sort
 
@@ -42,95 +41,8 @@ jobs:
         run: |
           set -euxo pipefail
           packages="breezeOS/config/package-lists/breezeos.list.chroot"
-          # Debian stable renamed the PolicyKit daemon package to polkitd.
-          # software-properties-gtk is Ubuntu-specific; libinput-gestures
-          # and florence are not in the current Debian stable archive.
           sed -i -E '/^(policykit-1|software-properties-gtk|libinput-gestures|florence)$/d' "$packages"
-          cat >> "$packages" <<'PACKAGES'
-          polkitd
-          onboard
-          PACKAGES
-          echo "Adjusted package entries:"
-          grep -E '^(polkitd|onboard)        shell: bash
-        run: |
-          set -euxo pipefail
-          install -Dm755 breezeOS/waydroid/install-waydroid.sh \
-            breezeOS/config/includes.chroot/usr/local/sbin/breezeos-waydroid-install
-          install -Dm755 breezeOS/waydroid/install-apk.sh \
-            breezeOS/config/includes.chroot/usr/local/bin/breezeos-install-apk
-          install -Dm644 breezeOS/waydroid/breezeos-waydroid-setup.desktop \
-            breezeOS/config/includes.chroot/usr/share/applications/breezeos-waydroid-setup.desktop
-          install -Dm644 breezeOS/waydroid/breezeos-wayland.desktop \
-            breezeOS/config/includes.chroot/usr/share/wayland-sessions/breezeos-wayland.desktop
-          cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
-          # Waydroid prerequisites and Wayland compositor/session
-          dbus-user-session
-          ca-certificates
-          labwc
-          wayland-protocols
-          xwayland
-          PACKAGES
-
-      - name: Configure Debian security repository
-        working-directory: breezeOS
-        shell: bash
-        run: |
-          set -euxo pipefail
-          mkdir -p config/archives
-          cat > config/archives/breezeos-security.list.chroot <<'APT'
-          deb http://security.debian.org/debian-security stable-security main contrib non-free-firmware
-          APT
-
-      - name: Install live-build toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            live-build debootstrap squashfs-tools xorriso \
-            grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux-common
-
-      - name: Patch live-build Contents index URL
-        shell: bash
-        run: |
-          set -euxo pipefail
-          # Debian publishes Contents indexes beneath each component (main/),
-          # while Ubuntu's packaged live-build looks at the distribution root.
-          # Correct both parent and target mirror paths used by this helper.
-          sudo sed -i 's#}/Contents-${LB_ARCHITECTURES}#}/main/Contents-${LB_ARCHITECTURES}#g' /usr/lib/live/build/lb_chroot_linux-image
-          grep -n 'main/Contents-' /usr/lib/live/build/lb_chroot_linux-image
-
-      - name: Configure and build ISO
-        working-directory: breezeOS
-        shell: bash
-        run: |
-          set -euxo pipefail
-          # The uploaded archive contains a malformed auto/config with
-          # literal backslash-n sequences. This workflow supplies lb config
-          # arguments directly below, so remove the broken hook to stop
-          # live-build from trying to execute it.
-          rm -f auto/config
-          sudo lb config \
-            --mode debian \
-            --distribution stable \
-            --architectures amd64 \
-            --binary-images iso-hybrid \
-            --archive-areas "main contrib non-free-firmware" \
-            --apt-recommends true \
-            --apt-indices true \
-            --security false \
-            --memtest none
-          sudo lb build
-          sudo chown -R "$USER":"$USER" .
-
-      - name: Upload bootable ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: breezeOS-amd64-ISO
-          path: |
-            breezeOS/*.iso
-          if-no-files-found: error
-          retention-days: 14
- "$packages"
+          printf '\n# Debian stable package replacements\npolkitd\nonboard\n' >> "$packages"
 
       - name: Add Waydroid installer and desktop integration
         shell: bash
@@ -153,18 +65,10 @@ jobs:
           xwayland
           PACKAGES
 
-      - name: Configure Debian security repository
-        working-directory: breezeOS
+      - name: Install live-build toolchain
         shell: bash
         run: |
           set -euxo pipefail
-          mkdir -p config/archives
-          cat > config/archives/breezeos-security.list.chroot <<'APT'
-          deb http://security.debian.org/debian-security stable-security main contrib non-free-firmware
-          APT
-
-      - name: Install live-build toolchain
-        run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
@@ -175,21 +79,16 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          # Debian publishes Contents indexes beneath each component (main/),
-          # while Ubuntu's packaged live-build looks at the distribution root.
-          # Correct both parent and target mirror paths used by this helper.
-          sudo sed -i 's#}/Contents-${LB_ARCHITECTURES}#}/main/Contents-${LB_ARCHITECTURES}#g' /usr/lib/live/build/lb_chroot_linux-image
-          grep -n 'main/Contents-' /usr/lib/live/build/lb_chroot_linux-image
+          helper=/usr/lib/live/build/lb_chroot_linux-image
+          test -f "$helper"
+          sudo sed -i 's#}/Contents-${LB_ARCHITECTURES}#}/main/Contents-${LB_ARCHITECTURES}#g' "$helper"
+          grep -n 'main/Contents-' "$helper"
 
       - name: Configure and build ISO
         working-directory: breezeOS
         shell: bash
         run: |
           set -euxo pipefail
-          # The uploaded archive contains a malformed auto/config with
-          # literal backslash-n sequences. This workflow supplies lb config
-          # arguments directly below, so remove the broken hook to stop
-          # live-build from trying to execute it.
           rm -f auto/config
           sudo lb config \
             --mode debian \
@@ -208,7 +107,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: breezeOS-amd64-ISO
-          path: |
-            breezeOS/*.iso
+          path: "breezeOS/*.iso"
           if-no-files-found: error
           retention-days: 14
