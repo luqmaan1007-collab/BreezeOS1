@@ -73,7 +73,7 @@ jobs:
           set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            live-build debootstrap squashfs-tools xorriso \
+            live-build debootstrap squashfs-tools xorriso genisoimage \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux syslinux-common syslinux-utils cpio dctrl-tools zstd librsvg2-bin
           # Current librsvg ships rsvg-convert, while this live-build version
