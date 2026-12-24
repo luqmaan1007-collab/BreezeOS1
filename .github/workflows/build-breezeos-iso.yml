@@ -157,6 +157,18 @@ jobs:
           # builder; Debian's isolinux package installs it under /usr/lib.
           test -s /usr/lib/ISOLINUX/isolinux.bin
           install -Dm644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+
+          # ISOLINUX needs ldlinux.c32 beside isolinux.bin. Copy the BIOS
+          # Syslinux modules into the bootloader input directory so live-build
+          # includes them in the final /isolinux directory of the ISO.
+          ldlinux_module="$(find /usr/lib -type f -name ldlinux.c32 -print -quit)"
+          test -n "$ldlinux_module"
+          syslinux_bios_modules="$(dirname "$ldlinux_module")"
+          find "$syslinux_bios_modules" -maxdepth 1 -type f -name '*.c32' \
+            -exec install -Dm644 '{}' "config/bootloaders/isolinux/{}" \;
+          test -s config/bootloaders/isolinux/ldlinux.c32
+          echo "ISOLINUX modules staged:"
+          find config/bootloaders/isolinux -maxdepth 1 -type f -printf '%f\\n' | sort
           command -v isohybrid
 
           # Build the binary ISO stage on the runner host, not inside chroot.
