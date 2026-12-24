@@ -90,11 +90,16 @@ jobs:
         run: |
           set -euxo pipefail
           rm -f auto/config
+          # The uploaded project carries an old live.list.chroot selecting
+          # live-config-sysvinit. Remove it BEFORE lb config so live-build
+          # generates the correct backend list for systemd.
+          rm -f config/package-lists/live.list.chroot
           sudo lb config \
             --mode debian \
             --distribution stable \
             --architectures amd64 \
             --binary-images iso-hybrid \
+            --initsystem systemd \
             --archive-areas "main contrib non-free-firmware" \
             --apt-recommends false \
             --apt-indices true \
