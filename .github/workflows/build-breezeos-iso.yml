@@ -151,6 +151,10 @@ jobs:
           # Debian-mode live-build calls cpio on this file unconditionally,
           # but only Ubuntu mode creates it. Supply a valid empty newc archive.
           mkdir -p config/bootloaders/isolinux
+          # ISOLINUX searches for isolinux.cfg by default. live-build currently
+          # places the generated menu in live.cfg, so provide the entry point
+          # that includes that menu.
+          printf '%s\\n' 'INCLUDE live.cfg' > config/bootloaders/isolinux/isolinux.cfg
           (cd /tmp && printf '' | cpio -o -H newc) > config/bootloaders/isolinux/bootlogo
           test -s config/bootloaders/isolinux/bootlogo
           # Provide the ISOLINUX boot sector binary expected by the hybrid ISO
