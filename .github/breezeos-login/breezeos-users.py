@@ -41,7 +41,8 @@ class Accounts(Gtk.Window):
         self.add(outer)
 
         title = Gtk.Label()
-        title.set_markup('<span class="title">BreezeOS Accounts</span>')
+        title.set_text("BreezeOS Accounts")
+        title.get_style_context().add_class("title")
         title.set_xalign(0)
         outer.pack_start(title, False, False, 0)
 
@@ -101,7 +102,7 @@ class Accounts(Gtk.Window):
         if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", username):
             message(self, "Use a lowercase username beginning with a letter or underscore.", True)
             return
-        if any(c in fullname for c in "\\r\\n") or len(fullname) > 64:
+        if any(c in fullname for c in "\r\n") or len(fullname) > 64:
             message(self, "The display name is too long or contains invalid characters.", True)
             return
         if len(password) < 10 or len(password) > 128:
