@@ -164,11 +164,12 @@ jobs:
           ldlinux_module="$(find /usr/lib -type f -name ldlinux.c32 -print -quit)"
           test -n "$ldlinux_module"
           syslinux_bios_modules="$(dirname "$ldlinux_module")"
-          find "$syslinux_bios_modules" -maxdepth 1 -type f -name '*.c32' \
-            -exec install -Dm644 '{}' "config/bootloaders/isolinux/{}" \;
+          while IFS= read -r module; do
+            install -Dm644 "$module" "config/bootloaders/isolinux/$(basename "$module")"
+          done < <(find "$syslinux_bios_modules" -maxdepth 1 -type f -name '*.c32' -print)
           test -s config/bootloaders/isolinux/ldlinux.c32
           echo "ISOLINUX modules staged:"
-          find config/bootloaders/isolinux -maxdepth 1 -type f -printf '%f\\n' | sort
+          find config/bootloaders/isolinux -maxdepth 1 -type f -printf '%s\\n' | sort
           command -v isohybrid
 
           # Build the binary ISO stage on the runner host, not inside chroot.
