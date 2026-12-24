@@ -101,16 +101,17 @@ jobs:
             --security false \
             --memtest none
 
-          # Ensure the live image uses the same systemd init as the
-          # debootstrap base. The sysvinit live-config backend conflicts
-          # with systemd-sysv on Debian stable.
+          # Force one init implementation. The live-build default package
+          # selection was pulling live-config-sysvinit alongside systemd-sysv.
           mkdir -p config/package-lists
-          if [ -f config/package-lists/live.list.chroot ]; then
-            sed -i -E '/^(live-config-sysvinit|sysvinit-core|sysv-rc|file-rc|openrc|initscripts)$/d' config/package-lists/live.list.chroot
-            grep -qxF live-config-systemd config/package-lists/live.list.chroot || echo live-config-systemd >> config/package-lists/live.list.chroot
-          fi
-          find config/package-lists -type f -name '*.chroot' -print0 | \
+          find config/package-lists -type f -print0 | \
             xargs -0 -r sed -i -E '/^(live-config-sysvinit|sysvinit-core|sysv-rc|file-rc|openrc|initscripts)$/d'
+          printf '%s\\n' live-config-systemd > config/package-lists/zz-breezeos-init.chroot
+          # Verify the selected backend before starting the expensive build.
+          if grep -R -n -E '^(live-config-sysvinit|sysvinit-core|sysv-rc|file-rc|openrc|initscripts)$' config/package-lists; then
+            echo "Conflicting SysVinit package remains in package lists" >&2
+            exit 1
+          fi
 
           sudo lb build
           sudo chown -R "$USER":"$USER" .
