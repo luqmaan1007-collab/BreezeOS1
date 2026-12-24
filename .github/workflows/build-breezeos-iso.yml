@@ -6,7 +6,8 @@ on:
     branches: [main]
     paths:
       - "breezeOS-file-click-support.zip"
-      - "breezeOS/**"\n      - ".github/breezeos-login/**"
+      - "breezeOS/**"
+      - ".github/breezeos-login/**"
       - ".github/workflows/build-breezeos-iso.yml"
 
 permissions:
@@ -186,7 +187,7 @@ jobs:
           # ISOLINUX searches for isolinux.cfg by default. live-build currently
           # places the generated menu in live.cfg, so provide the entry point
           # that includes that menu.
-          printf '%s\\n' 'INCLUDE live.cfg' > config/bootloaders/isolinux/isolinux.cfg
+          printf '%s\n' 'INCLUDE live.cfg' > config/bootloaders/isolinux/isolinux.cfg
           (cd /tmp && printf '' | cpio -o -H newc) > config/bootloaders/isolinux/bootlogo
           test -s config/bootloaders/isolinux/bootlogo
           # Provide the ISOLINUX boot sector binary expected by the hybrid ISO
@@ -223,8 +224,8 @@ jobs:
           temp_dir="$(mktemp -d)"
           trap 'rm -rf "$temp_dir"' EXIT
           xorriso -osirrox on -indev "$iso" -extract /live "$temp_dir/live"
-          kernel="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\\n' | sort -V | tail -n 1)"
-          initrd="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'initrd.img-*' -printf '%f\\n' | sort -V | tail -n 1)"
+          kernel="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\n' | sort -V | tail -n 1)"
+          initrd="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'initrd.img-*' -printf '%f\n' | sort -V | tail -n 1)"
           test -n "$kernel"
           test -n "$initrd"
           test -s "$temp_dir/live/filesystem.squashfs"
