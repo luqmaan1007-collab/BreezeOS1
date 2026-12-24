@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+
+if ! id breezeos >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash breezeos
+fi
+for group in sudo audio video plugdev netdev; do
+    if getent group "$group" >/dev/null 2>&1; then
+        usermod -aG "$group" breezeos
+    fi
+done
+printf '%s\n' 'breezeos:breezeos' | chpasswd
+
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-breezeos.conf <<'CONF'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+allow-guest=false
+greeter-hide-users=false
+greeter-show-manual-login=true
+CONF
+
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'CONF'
+[greeter]
+background=/usr/share/backgrounds/breezeos-liquid-glass.svg
+logo=/usr/share/pixmaps/breezeos.svg
+theme-name=BreezeGlass
+icon-theme-name=Adwaita
+font-name=Sans 11
+xft-antialias=true
+position=50%,center
+indicators=~host;~spacer;~clock;~spacer;~session;~language;~power
+clock-format=%A, %d %B  %H:%M
+CONF
+
+printf '%s\n' /usr/sbin/lightdm > /etc/X11/default-display-manager
+if command -v update-alternatives >/dev/null 2>&1; then
+    update-alternatives --set x-display-manager /usr/sbin/lightdm || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl enable lightdm.service || true
+    systemctl disable gdm3.service sddm.service 2>/dev/null || true
+fi
+echo "BreezeOS Liquid Glass login configured."

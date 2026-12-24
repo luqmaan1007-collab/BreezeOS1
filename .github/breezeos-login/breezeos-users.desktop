@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BreezeOS Accounts
+Comment=Create local user accounts
+Exec=/usr/local/bin/breezeos-users
+Icon=system-users
+Terminal=false
+Categories=Settings;System;

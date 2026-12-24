@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+ <defs>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071326"/><stop offset=".52" stop-color="#14264a"/><stop offset="1" stop-color="#080f20"/></linearGradient>
+  <radialGradient id="blue"><stop offset="0" stop-color="#62baff" stop-opacity=".85"/><stop offset="1" stop-color="#62baff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="violet"><stop offset="0" stop-color="#9d8bff" stop-opacity=".62"/><stop offset="1" stop-color="#9d8bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cyan"><stop offset="0" stop-color="#7af0e4" stop-opacity=".55"/><stop offset="1" stop-color="#7af0e4" stop-opacity="0"/></radialGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="65"/></filter>
+  <linearGradient id="line"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ </defs>
+ <rect width="1920" height="1080" fill="url(#base)"/>
+ <ellipse cx="360" cy="210" rx="480" ry="370" fill="url(#blue)" filter="url(#soft)"/>
+ <ellipse cx="1510" cy="330" rx="500" ry="420" fill="url(#violet)" filter="url(#soft)"/>
+ <ellipse cx="1120" cy="950" rx="510" ry="300" fill="url(#cyan)" filter="url(#soft)"/>
+ <path d="M-100 800 C280 470 510 500 830 700 S1430 1020 2050 490" fill="none" stroke="url(#line)" stroke-width="2"/>
+ <path d="M-80 890 C320 560 590 620 920 800 S1510 1080 2050 650" fill="none" stroke="#a9d8ff" stroke-opacity=".10" stroke-width="1"/>
+ <g fill="#fff" opacity=".22"><circle cx="250" cy="360" r="2"/><circle cx="510" cy="170" r="2"/><circle cx="1440" cy="170" r="2"/><circle cx="1680" cy="760" r="2"/><circle cx="920" cy="250" r="1.5"/><circle cx="1150" cy="580" r="2"/></g>
+ <text x="104" y="928" fill="#f3f8ff" fill-opacity=".92" font-family="sans-serif" font-size="54" font-weight="600" letter-spacing="2">BreezeOS</text>
+ <text x="108" y="974" fill="#d6e8ff" fill-opacity=".68" font-family="sans-serif" font-size="20" letter-spacing="4">A CALMER DESKTOP EXPERIENCE</text>
+</svg>

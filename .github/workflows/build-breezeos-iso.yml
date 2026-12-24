@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - "breezeOS-file-click-support.zip"
-      - "breezeOS/**"
+      - "breezeOS/**"\n      - ".github/breezeos-login/**"
       - ".github/workflows/build-breezeos-iso.yml"
 
 permissions:
@@ -66,6 +66,38 @@ jobs:
           wayland-protocols
           xwayland
           PACKAGES
+
+      - name: Add BreezeOS Liquid Glass login and account manager
+        shell: bash
+        run: |
+          set -euxo pipefail
+          install -Dm755 .github/breezeos-login/9998-breezeos-login.hook.chroot \
+            breezeOS/config/hooks/live/9998-breezeos-login.hook.chroot
+          install -Dm644 .github/breezeos-login/breezeos-liquid-glass.css \
+            breezeOS/config/includes.chroot/usr/share/themes/BreezeGlass/gtk-3.0/gtk.css
+          install -Dm644 .github/breezeos-login/breezeos-liquid-glass.svg \
+            breezeOS/config/includes.chroot/usr/share/backgrounds/breezeos-liquid-glass.svg
+          install -Dm755 .github/breezeos-login/breezeos-users.py \
+            breezeOS/config/includes.chroot/usr/local/bin/breezeos-users
+          install -Dm755 .github/breezeos-login/breezeos-user-create.py \
+            breezeOS/config/includes.chroot/usr/local/libexec/breezeos-user-create
+          install -Dm644 .github/breezeos-login/breezeos-users.desktop \
+            breezeOS/config/includes.chroot/usr/share/applications/breezeos-users.desktop
+          cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
+          # BreezeOS Liquid Glass greeter and account tools
+          lightdm
+          lightdm-gtk-greeter
+          xserver-xorg
+          python3-gi
+          gir1.2-gtk-3.0
+          pkexec
+          mate-polkit
+          accountsservice
+          librsvg2-common
+          PACKAGES
+          grep -qx lightdm breezeOS/config/package-lists/breezeos.list.chroot
+          grep -qx lightdm-gtk-greeter breezeOS/config/package-lists/breezeos.list.chroot
+          grep -qx pkexec breezeOS/config/package-lists/breezeos.list.chroot
 
       - name: Install live-build toolchain
         shell: bash
@@ -180,6 +212,52 @@ jobs:
           # isohybrid is installed on the runner by syslinux-utils above.
           sudo lb build
           sudo chown -R "$USER":"$USER" .
+
+      - name: Patch and verify final ISOLINUX boot configuration
+        working-directory: breezeOS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          iso="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$iso"
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          xorriso -osirrox on -indev "$iso" -extract /live "$temp_dir/live"
+          kernel="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\\n' | sort -V | tail -n 1)"
+          initrd="$(find "$temp_dir/live" -maxdepth 1 -type f -name 'initrd.img-*' -printf '%f\\n' | sort -V | tail -n 1)"
+          test -n "$kernel"
+          test -n "$initrd"
+          test -s "$temp_dir/live/filesystem.squashfs"
+
+          cat > "$temp_dir/isolinux.cfg" <<EOF
+          UI vesamenu.c32
+          PROMPT 0
+          TIMEOUT 50
+          DEFAULT live
+
+          LABEL live
+            MENU LABEL Boot BreezeOS
+            KERNEL /live/$kernel
+            INITRD /live/$initrd
+            APPEND boot=live components quiet splash
+          EOF
+
+          xorriso -indev "$iso" -outdev "$temp_dir/breezeOS-boot-fixed.iso" \
+            -map "$temp_dir/isolinux.cfg" /isolinux/isolinux.cfg \
+            -boot_image any replay -commit
+          test -s "$temp_dir/breezeOS-boot-fixed.iso"
+          mv "$temp_dir/breezeOS-boot-fixed.iso" "$iso"
+
+          xorriso -osirrox on -indev "$iso" \
+            -extract /isolinux/isolinux.cfg "$temp_dir/verify-isolinux.cfg"
+          grep -q "KERNEL /live/$kernel" "$temp_dir/verify-isolinux.cfg"
+          grep -q "INITRD /live/$initrd" "$temp_dir/verify-isolinux.cfg"
+          xorriso -indev "$iso" -ls /isolinux | tee "$temp_dir/isolinux-files.txt"
+          grep -q 'isolinux.bin' "$temp_dir/isolinux-files.txt"
+          grep -q 'ldlinux.c32' "$temp_dir/isolinux-files.txt"
+          xorriso -indev "$iso" -ls /live | tee "$temp_dir/live-files.txt"
+          grep -q 'filesystem.squashfs' "$temp_dir/live-files.txt"
+          echo "BreezeOS ISO boot configuration verified."
 
       - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
