@@ -100,6 +100,18 @@ jobs:
             --apt-indices true \
             --security false \
             --memtest none
+
+          # Ensure the live image uses the same systemd init as the
+          # debootstrap base. The sysvinit live-config backend conflicts
+          # with systemd-sysv on Debian stable.
+          mkdir -p config/package-lists
+          if [ -f config/package-lists/live.list.chroot ]; then
+            sed -i -E '/^(live-config-sysvinit|sysvinit-core|sysv-rc|file-rc|openrc|initscripts)$/d' config/package-lists/live.list.chroot
+            grep -qxF live-config-systemd config/package-lists/live.list.chroot || echo live-config-systemd >> config/package-lists/live.list.chroot
+          fi
+          find config/package-lists -type f -name '*.chroot' -print0 | \
+            xargs -0 -r sed -i -E '/^(live-config-sysvinit|sysvinit-core|sysv-rc|file-rc|openrc|initscripts)$/d'
+
           sudo lb build
           sudo chown -R "$USER":"$USER" .
 
