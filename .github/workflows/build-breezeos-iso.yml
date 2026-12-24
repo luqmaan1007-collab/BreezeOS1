@@ -75,13 +75,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux-common syslinux-utils cpio dctrl-tools zstd
+            isolinux syslinux syslinux-common syslinux-utils cpio dctrl-tools zstd
           echo "Host isohybrid executable:"
           command -v isohybrid
           dpkg-query -S "$(command -v isohybrid)"
           echo "Host grep-aptavail executable:"
           command -v grep-aptavail
           dpkg-query -S "$(command -v grep-aptavail)"
+          echo "Host syslinux executable:"
+          command -v syslinux
+          dpkg-query -S "$(command -v syslinux)"
 
       - name: Patch live-build Contents index URL
         shell: bash
