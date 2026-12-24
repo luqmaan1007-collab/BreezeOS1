@@ -73,7 +73,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux-common cpio
+            isolinux syslinux-common syslinux-utils cpio
 
       - name: Patch live-build Contents index URL
         shell: bash
@@ -123,6 +123,11 @@ jobs:
           mkdir -p config/bootloaders/isolinux
           (cd /tmp && printf '' | cpio -o -H newc) > config/bootloaders/isolinux/bootlogo
           test -s config/bootloaders/isolinux/bootlogo
+          # Provide the ISOLINUX boot sector binary expected by the hybrid ISO
+          # builder; Debian's isolinux package installs it under /usr/lib.
+          test -s /usr/lib/ISOLINUX/isolinux.bin
+          install -Dm644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+          command -v isohybrid
 
           sudo lb build
           sudo chown -R "$USER":"$USER" .
