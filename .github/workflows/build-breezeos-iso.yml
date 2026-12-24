@@ -76,6 +76,16 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
+      - name: Patch live-build Contents index URL
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # Debian publishes Contents indexes beneath each component (main/),
+          # while Ubuntu's packaged live-build looks at the distribution root.
+          # Correct both parent and target mirror paths used by this helper.
+          sudo sed -i 's#}/Contents-${LB_ARCHITECTURES}#}/main/Contents-${LB_ARCHITECTURES}#g' /usr/lib/live/build/lb_chroot_linux-image
+          grep -n 'main/Contents-' /usr/lib/live/build/lb_chroot_linux-image
+
       - name: Configure and build ISO
         working-directory: breezeOS
         shell: bash
