@@ -1,48 +1,55 @@
-/* BreezeOS Liquid Glass GTK3 theme */
-* { font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif; }
-window, #login_window {
-  color: #f5f8ff;
-  background-color: rgba(10, 18, 38, 0.78);
-  border: 1px solid rgba(220, 235, 255, 0.28);
-  border-radius: 26px;
+* {
+  font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif;
+  color: #f4f8ff;
 }
-#login_window frame, #login_window box {
-  background-color: rgba(17, 29, 55, 0.66);
-  border-color: rgba(220, 235, 255, 0.15);
-  border-radius: 20px;
-}
-#login_window label, #panel_window label { color: #f5f8ff; }
-#login_window entry, #login_window combobox, #login_window button {
-  color: #f7f9ff;
+window, dialog, #login_window, #panel_window {
+  color: #f4f8ff;
+  background-color: rgba(8, 18, 38, 0.88);
   background-image: none;
-  background-color: rgba(235, 244, 255, 0.12);
-  border: 1px solid rgba(225, 238, 255, 0.25);
-  border-radius: 13px;
+  border: 1px solid rgba(220, 239, 255, 0.34);
+  border-radius: 24px;
+}
+#login_window {
+  padding: 22px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.42);
+}
+#login_window box, #login_window frame {
+  color: #f4f8ff;
+  background-color: transparent;
+  background-image: none;
+  border-color: rgba(220, 239, 255, 0.18);
+  border-radius: 18px;
+}
+#login_window label, #panel_window label {
+  color: #f4f8ff;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.32);
+}
+#login_window entry, #login_window combobox, #login_window button, #panel_window button {
+  color: #f7faff;
+  background-image: none;
+  background-color: rgba(225, 240, 255, 0.15);
+  border: 1px solid rgba(225, 240, 255, 0.34);
+  border-radius: 14px;
   padding: 10px 14px;
   box-shadow: none;
 }
-#login_window entry:focus, #login_window button:focus {
-  border-color: rgba(126, 190, 255, 0.9);
-  background-color: rgba(235, 244, 255, 0.19);
+#login_window entry:focus, #login_window button:focus, #login_window button:hover {
+  color: #ffffff;
+  background-color: rgba(155, 207, 255, 0.28);
+  border-color: rgba(180, 225, 255, 0.9);
 }
 #login_window button#login_button {
-  color: #071426;
+  color: #071629;
   font-weight: 700;
-  background-image: linear-gradient(to bottom, #bce7ff, #78baff);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 14px;
+  background-image: linear-gradient(to bottom, #d8f2ff, #80c4ff);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 15px;
 }
 #login_window button#login_button:hover {
-  background-image: linear-gradient(to bottom, #d5f1ff, #9bceff);
+  background-image: linear-gradient(to bottom, #effaff, #a5d7ff);
 }
 #panel_window {
-  color: #f5f8ff;
-  background-color: rgba(9, 17, 34, 0.72);
-  border-bottom: 1px solid rgba(220, 235, 255, 0.18);
-}
-#panel_window button {
-  color: #f5f8ff;
-  background-color: rgba(235, 244, 255, 0.10);
-  border: 1px solid rgba(220, 235, 255, 0.16);
-  border-radius: 10px;
+  color: #f4f8ff;
+  background-color: rgba(7, 16, 32, 0.78);
+  border-bottom: 1px solid rgba(220, 239, 255, 0.24);
 }

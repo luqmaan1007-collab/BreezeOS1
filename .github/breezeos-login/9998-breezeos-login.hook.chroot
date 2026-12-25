@@ -22,7 +22,7 @@ icon-theme-name=Adwaita
 font-name=Sans 11
 xft-antialias=true
 position=50%,center
-indicators=~host;~spacer;~clock;~spacer;~session;~language;~power
+indicators=~spacer;~clock;~spacer;~session;~language;~power
 clock-format=%A, %d %B  %H:%M
 CONF
 
@@ -49,6 +49,13 @@ fi
 ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
 if [ ! -e /etc/systemd/system/default.target ]; then
     ln -sfn /lib/systemd/system/graphical.target /etc/systemd/system/default.target
+fi
+
+printf '%s\n' 'breezeos' > /etc/hostname
+if grep -q '^127\.0\.1\.1' /etc/hosts; then
+    sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tbreezeos/' /etc/hosts
+else
+    printf '%s\n' '127.0.1.1 breezeos' >> /etc/hosts
 fi
 
 echo "BreezeOS Liquid Glass login configured."
