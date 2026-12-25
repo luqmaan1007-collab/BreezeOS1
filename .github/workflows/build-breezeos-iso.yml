@@ -189,7 +189,7 @@ jobs:
             --apt-indices true \
             --security false \
             --memtest none \
-            --bootappend-live "boot=live components username=breezeos user-fullname=BreezeOS user-password=user hostname=breezeos"
+            --bootappend-live "boot=live components username=breezeos user-fullname=BreezeOS hostname=breezeos"
 
           # Force one init implementation. The live-build default package
           # selection was pulling live-config-sysvinit alongside systemd-sysv.
@@ -264,7 +264,7 @@ jobs:
             MENU LABEL Boot BreezeOS
             KERNEL /live/$kernel
             INITRD /live/$initrd
-            APPEND boot=live components quiet splash username=breezeos user-fullname=BreezeOS user-password=user hostname=breezeos
+            APPEND boot=live components quiet splash username=breezeos user-fullname=BreezeOS hostname=breezeos
           EOF
 
           xorriso -indev "$iso" -outdev "$temp_dir/breezeOS-boot-fixed.iso" \
