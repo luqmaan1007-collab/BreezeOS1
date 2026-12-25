@@ -96,7 +96,7 @@ jobs:
           cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
           python3-gi
           gir1.2-gtk-3.0
-                    xdg-utils
+          xdg-utils
           desktop-file-utils
           shared-mime-info
           wine

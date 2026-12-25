@@ -98,7 +98,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 52
                 placeholderText: "Username"
-                text: userModel.lastUser
+                text: userModel.lastUser.length > 0 ? userModel.lastUser : "breezeos"
                 color: "#ffffff"
                 placeholderTextColor: "#b7c8dc"
                 leftPadding: 17
