@@ -59,9 +59,15 @@ class BreezeShell:
             else: button.connect("clicked", self.choose_file)
             dockbox.pack_start(button, False, False, 0)
         self.dock.show_all(); self.top.show_all()
+        if os.environ.get("USER") == "breezeguest":
+            GLib.timeout_add_seconds(3, self.open_guest_accounts)
         self.position_dock()
         self.dock.connect("configure-event", self.position_dock)
         self.launcher = None
+
+    def open_guest_accounts(self):
+        run(["/usr/local/bin/breezeos-users"])
+        return False
 
     def update_clock(self):
         from datetime import datetime

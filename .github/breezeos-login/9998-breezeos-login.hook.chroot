@@ -56,4 +56,17 @@ else
     printf '%s\n' '127.0.1.1 breezeos' >> /etc/hosts
 fi
 
+
+if ! id breezeos >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev,netdev breezeos
+fi
+printf '%s\n' 'breezeos:user' | chpasswd
+if ! id breezeguest >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash --groups audio,video,plugdev,netdev breezeguest
+fi
+passwd --delete breezeguest
+if [ -f /etc/pam.d/common-auth ]; then
+    sed -i '/pam_unix\.so/ { /nullok/! s/pam_unix\.so/pam_unix.so nullok/; }' /etc/pam.d/common-auth
+fi
+
 echo "BreezeOS SDDM Liquid Glass login configured."

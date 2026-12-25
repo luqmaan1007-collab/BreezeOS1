@@ -96,8 +96,7 @@ jobs:
           cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
           python3-gi
           gir1.2-gtk-3.0
-          labwc
-          xdg-utils
+                    xdg-utils
           desktop-file-utils
           shared-mime-info
           wine
@@ -108,7 +107,7 @@ jobs:
           grep -qx 7zip breezeOS/config/package-lists/breezeos.list.chroot
           test -x breezeOS/config/includes.chroot/usr/local/bin/breezeos-session
           test -s breezeOS/config/includes.chroot/etc/xdg/wayfire.ini
-          grep -q '^exec /usr/bin/wayfire
+          grep -q 'exec /usr/bin/wayfire' breezeOS/config/includes.chroot/usr/local/bin/breezeos-session
 
       - name: Add BreezeOS Liquid Glass login and account manager
         shell: bash

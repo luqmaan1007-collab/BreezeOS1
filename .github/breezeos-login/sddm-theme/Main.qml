@@ -160,6 +160,47 @@ Rectangle {
                 }
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+
+                Button {
+                    Layout.fillWidth: true
+                    text: "Create Account"
+                    onClicked: enterGuest(true)
+                    background: Rectangle {
+                        radius: 13
+                        color: "#35ffffff"
+                        border.color: "#70d9eeff"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: "#f4f9ff"
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+
+                Button {
+                    Layout.fillWidth: true
+                    text: "Guest Session"
+                    onClicked: enterGuest(false)
+                    background: Rectangle {
+                        radius: 13
+                        color: "#25ffffff"
+                        border.color: "#50d9eeff"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: "#e2efff"
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
             Text {
                 Layout.fillWidth: true
                 text: root.statusText
@@ -181,6 +222,13 @@ Rectangle {
             color: "#b7cce0"
             font.pixelSize: 12
         }
+    }
+
+    function enterGuest(createAccount) {
+        usernameField.text = "breezeguest"
+        passwordField.text = ""
+        root.statusText = createAccount ? "Opening secure account setup…" : "Starting temporary guest session…"
+        sddm.login("breezeguest", "", sessionBox.currentIndex)
     }
 
     function doLogin() {
