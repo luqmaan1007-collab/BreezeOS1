@@ -1,50 +1,48 @@
 #!/bin/bash
 set -euo pipefail
 
-install -d -m 0755 /etc/lightdm/lightdm.conf.d
-cat > /etc/lightdm/lightdm.conf.d/50-breezeos.conf <<'CONF'
-[Seat:*]
-greeter-session=lightdm-gtk-greeter
-user-session=xfce
-allow-guest=false
-greeter-hide-users=false
-greeter-show-manual-login=true
-autologin-user=
-autologin-user-timeout=0
+install -d -m 0755 /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-breezeos.conf <<'CONF'
+[General]
+DisplayServer=x11
+HaltCommand=/usr/bin/systemctl poweroff
+RebootCommand=/usr/bin/systemctl reboot
+
+[Theme]
+Current=breezeos
+CursorTheme=Adwaita
+
+[Users]
+MinimumUid=1000
+MaximumUid=60000
+RememberLastUser=true
+RememberLastSession=true
+
+[Autologin]
+User=
+Session=
+Relogin=false
 CONF
 
-cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'CONF'
-[greeter]
-background=/usr/share/backgrounds/breezeos-liquid-glass.svg
-logo=/usr/share/pixmaps/breezeos.svg
-theme-name=BreezeGlass
-icon-theme-name=Adwaita
-font-name=Sans 11
-xft-antialias=true
-position=50%,center
-indicators=~spacer;~clock;~spacer;~session;~language;~power
-clock-format=%A, %d %B  %H:%M
-CONF
-
-printf '%s\n' /usr/sbin/lightdm > /etc/X11/default-display-manager
+printf '%s\n' /usr/bin/sddm > /etc/X11/default-display-manager
 if command -v update-alternatives >/dev/null 2>&1; then
-    update-alternatives --set x-display-manager /usr/sbin/lightdm || true
+    update-alternatives --set x-display-manager /usr/bin/sddm || true
 fi
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl enable lightdm.service || true
-    systemctl disable gdm3.service sddm.service 2>/dev/null || true
+    systemctl disable lightdm.service gdm3.service 2>/dev/null || true
+    systemctl enable sddm.service
 fi
-lightdm_unit=""
-for candidate in /usr/lib/systemd/system/lightdm.service /lib/systemd/system/lightdm.service; do
+sddm_unit=""
+for candidate in /usr/lib/systemd/system/sddm.service /lib/systemd/system/sddm.service; do
     if [ -f "$candidate" ]; then
-        lightdm_unit="$candidate"
+        sddm_unit="$candidate"
         break
     fi
 done
-if [ -n "$lightdm_unit" ]; then
+if [ -n "$sddm_unit" ]; then
     install -d -m 0755 /etc/systemd/system/graphical.target.wants
-    ln -sfn "$lightdm_unit" /etc/systemd/system/graphical.target.wants/lightdm.service
-    ln -sfn "$lightdm_unit" /etc/systemd/system/display-manager.service
+    ln -sfn "$sddm_unit" /etc/systemd/system/graphical.target.wants/sddm.service
+    ln -sfn "$sddm_unit" /etc/systemd/system/display-manager.service
 fi
 ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
 if [ ! -e /etc/systemd/system/default.target ]; then
@@ -58,4 +56,4 @@ else
     printf '%s\n' '127.0.1.1 breezeos' >> /etc/hosts
 fi
 
-echo "BreezeOS Liquid Glass login configured."
+echo "BreezeOS SDDM Liquid Glass login configured."

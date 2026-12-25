@@ -96,6 +96,10 @@ jobs:
           SETTINGS
           install -Dm644 .github/breezeos-login/breezeos-logo.svg \
             breezeOS/config/includes.chroot/usr/share/pixmaps/breezeos.svg
+          install -Dm644 .github/breezeos-login/sddm-theme/Main.qml \
+            breezeOS/config/includes.chroot/usr/share/sddm/themes/breezeos/Main.qml
+          install -Dm644 .github/breezeos-login/sddm-theme/theme.conf \
+            breezeOS/config/includes.chroot/usr/share/sddm/themes/breezeos/theme.conf
           install -Dm644 .github/breezeos-login/breezeos-liquid-glass.svg \
             breezeOS/config/includes.chroot/usr/share/backgrounds/breezeos-liquid-glass.svg
           install -Dm755 .github/breezeos-login/breezeos-users.py \
@@ -105,10 +109,11 @@ jobs:
           install -Dm644 .github/breezeos-login/breezeos-users.desktop \
             breezeOS/config/includes.chroot/usr/share/applications/breezeos-users.desktop
           cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
-          # BreezeOS Liquid Glass greeter and account tools
-          lightdm
-          lightdm-gtk-greeter
+          sddm
           xserver-xorg
+          qml6-module-qtquick
+          qml6-module-qtquick-controls
+          qml6-module-qtquick-layouts
           python3-gi
           gir1.2-gtk-3.0
           pkexec
@@ -117,8 +122,8 @@ jobs:
           accountsservice
           librsvg2-common
           PACKAGES
-          grep -qx lightdm breezeOS/config/package-lists/breezeos.list.chroot
-          grep -qx lightdm-gtk-greeter breezeOS/config/package-lists/breezeos.list.chroot
+          grep -qx sddm breezeOS/config/package-lists/breezeos.list.chroot
+          grep -qx qml6-module-qtquick-controls breezeOS/config/package-lists/breezeos.list.chroot
           grep -qx pkexec breezeOS/config/package-lists/breezeos.list.chroot
 
       - name: Install live-build toolchain
