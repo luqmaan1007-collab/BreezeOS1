@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+if [ "$#" -ne 1 ]; then
+    echo "Usage: breezeos-install-file FILE" >&2
+    exit 2
+fi
+file="$1"
+name="$(basename "$file")"
+ext="${name##*.}"
+ext="$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')"
+mkdir -p "$HOME/Applications" "$HOME/Downloads/BreezeOS-Imports"
+case "$ext" in
+    exe)
+        command -v wine >/dev/null 2>&1 || { echo "Wine is not installed."; exit 1; }
+        exec wine "$file"
+        ;;
+    apk)
+        exec /usr/local/bin/breezeos-install-apk "$file"
+        ;;
+    dmg)
+        command -v 7zz >/dev/null 2>&1 || { echo "7zip is not installed."; exit 1; }
+        target="$HOME/Applications/${name%.*}-Contents"
+        mkdir -p "$target"
+        7zz x -y "-o$target" "$file"
+        echo "DMG contents extracted to $target. macOS applications may not run on Linux."
+        ;;
+    app)
+        target="$HOME/Applications/$name"
+        if [ -d "$file" ]; then
+            cp -a "$file" "$target"
+        else
+            command -v 7zz >/dev/null 2>&1 || { echo "7zip is required to extract this .app archive."; exit 1; }
+            mkdir -p "$target"
+            7zz x -y "-o$target" "$file"
+        fi
+        echo "App bundle copied to $target. macOS binaries are not natively executable on Linux."
+        ;;
+    ipa)
+        target="$HOME/Applications/${name%.*}-IPA-Contents"
+        mkdir -p "$target"
+        unzip -oq "$file" -d "$target"
+        echo "IPA contents extracted to $target. iOS apps cannot normally run on Linux."
+        ;;
+    *)
+        echo "Unsupported format: .$ext"
+        echo "Supported imports: EXE, APK, DMG, APP, IPA"
+        exit 1
+        ;;
+esac

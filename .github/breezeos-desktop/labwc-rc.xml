@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <theme>
+    <name>Default</name>
+  </theme>
+  <desktops>
+    <number>1</number>
+  </desktops>
+  <keyboard>
+    <keybind key="W">
+      <action name="ShowMenu"/>
+    </keybind>
+  </keyboard>
+</labwc_config>

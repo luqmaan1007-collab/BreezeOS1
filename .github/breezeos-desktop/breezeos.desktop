@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BreezeOS File Installer
+Comment=Install or extract application packages
+Exec=/usr/local/bin/breezeos-install-file %f
+Icon=system-software-install
+Terminal=true
+Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/vnd.android.package-archive;application/x-apple-diskimage;application/zip;

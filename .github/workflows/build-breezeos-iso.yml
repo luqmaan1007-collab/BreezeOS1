@@ -68,6 +68,43 @@ jobs:
           xwayland
           PACKAGES
 
+      - name: Build BreezeOS desktop shell and app format support
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p breezeOS/config/includes.chroot/usr/local/bin
+          mkdir -p breezeOS/config/includes.chroot/usr/share/applications
+          mkdir -p breezeOS/config/includes.chroot/usr/share/wayland-sessions
+          mkdir -p breezeOS/config/includes.chroot/etc/xdg/labwc
+          install -Dm755 .github/breezeos-desktop/breezeos-shell.py \
+            breezeOS/config/includes.chroot/usr/local/bin/breezeos-shell
+          install -Dm755 .github/breezeos-desktop/breezeos-session \
+            breezeOS/config/includes.chroot/usr/local/bin/breezeos-session
+          install -Dm755 .github/breezeos-desktop/breezeos-install-file \
+            breezeOS/config/includes.chroot/usr/local/bin/breezeos-install-file
+          install -Dm644 .github/breezeos-desktop/breezeos.desktop \
+            breezeOS/config/includes.chroot/usr/share/applications/breezeos-install-file.desktop
+          install -Dm644 .github/breezeos-desktop/breezeos-wayland.desktop \
+            breezeOS/config/includes.chroot/usr/share/wayland-sessions/breezeos.desktop
+          install -Dm644 .github/breezeos-desktop/labwc-autostart \
+            breezeOS/config/includes.chroot/etc/xdg/labwc/autostart
+          install -Dm644 .github/breezeos-desktop/labwc-rc.xml \
+            breezeOS/config/includes.chroot/etc/xdg/labwc/rc.xml
+          cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
+          python3-gi
+          gir1.2-gtk-3.0
+          labwc
+          xdg-utils
+          desktop-file-utils
+          shared-mime-info
+          wine
+          7zip
+          unzip
+          PACKAGES
+          grep -qx wine breezeOS/config/package-lists/breezeos.list.chroot
+          grep -qx 7zip breezeOS/config/package-lists/breezeos.list.chroot
+          chmod 755 breezeOS/config/includes.chroot/etc/xdg/labwc/autostart
+
       - name: Add BreezeOS Liquid Glass login and account manager
         shell: bash
         run: |

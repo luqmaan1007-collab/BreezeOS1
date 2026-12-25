@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=BreezeOS
+Comment=BreezeOS Liquid Glass desktop
+Exec=/usr/local/bin/breezeos-session
+Type=Application
+DesktopNames=BreezeOS

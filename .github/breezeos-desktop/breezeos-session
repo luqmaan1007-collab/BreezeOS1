@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+export XDG_CURRENT_DESKTOP=BreezeOS
+export XDG_SESSION_DESKTOP=breezeos
+export XDG_SESSION_TYPE=wayland
+mkdir -p "$HOME/.config/labwc"
+if [ ! -f "$HOME/.config/labwc/autostart" ]; then
+    printf '%s\n' '/usr/local/bin/breezeos-shell &' > "$HOME/.config/labwc/autostart"
+fi
+exec /usr/bin/labwc
