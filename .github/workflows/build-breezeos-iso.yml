@@ -76,6 +76,13 @@ jobs:
             breezeOS/config/hooks/live/9998-breezeos-login.hook.chroot
           install -Dm644 .github/breezeos-login/breezeos-liquid-glass.css \
             breezeOS/config/includes.chroot/usr/share/themes/BreezeGlass/gtk-3.0/gtk.css
+          cat > breezeOS/config/includes.chroot/usr/share/themes/BreezeGlass/index.theme <<'THEME'
+          [Desktop Entry]
+          Type=X-GNOME-Metatheme
+          Name=BreezeGlass
+          Comment=BreezeOS Liquid Glass theme
+          Encoding=UTF-8
+          THEME
           install -Dm644 .github/breezeos-login/breezeos-liquid-glass.svg \
             breezeOS/config/includes.chroot/usr/share/backgrounds/breezeos-liquid-glass.svg
           install -Dm755 .github/breezeos-login/breezeos-users.py \

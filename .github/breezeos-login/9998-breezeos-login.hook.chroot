@@ -19,6 +19,8 @@ user-session=xfce
 allow-guest=false
 greeter-hide-users=false
 greeter-show-manual-login=true
+autologin-user=
+autologin-user-timeout=0
 CONF
 
 cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'CONF'
@@ -42,4 +44,21 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl enable lightdm.service || true
     systemctl disable gdm3.service sddm.service 2>/dev/null || true
 fi
+lightdm_unit=""
+for candidate in /usr/lib/systemd/system/lightdm.service /lib/systemd/system/lightdm.service; do
+    if [ -f "$candidate" ]; then
+        lightdm_unit="$candidate"
+        break
+    fi
+done
+if [ -n "$lightdm_unit" ]; then
+    install -d -m 0755 /etc/systemd/system/graphical.target.wants
+    ln -sfn "$lightdm_unit" /etc/systemd/system/graphical.target.wants/lightdm.service
+    ln -sfn "$lightdm_unit" /etc/systemd/system/display-manager.service
+fi
+ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
+if [ ! -e /etc/systemd/system/default.target ]; then
+    ln -sfn /lib/systemd/system/graphical.target /etc/systemd/system/default.target
+fi
+
 echo "BreezeOS Liquid Glass login configured."
