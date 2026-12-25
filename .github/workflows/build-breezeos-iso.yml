@@ -149,7 +149,9 @@ jobs:
             breezeOS/config/includes.chroot/usr/local/libexec/breezeos-user-create
           install -Dm644 .github/breezeos-login/breezeos-users.desktop \
             breezeOS/config/includes.chroot/usr/share/applications/breezeos-users.desktop
-          cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
+          packages=breezeOS/config/package-lists/breezeos.list.chroot
+          sed -i -E '/^(lightdm|lightdm-gtk-greeter|lightdm-gtk-greeter-settings|gdm3)$/d' "$packages"
+          cat >> "$packages" <<'PACKAGES'
           sddm
           xserver-xorg
           qml6-module-qtquick
@@ -235,7 +237,7 @@ jobs:
             --apt-indices true \
             --security false \
             --memtest none \
-            --bootappend-live "boot=live components username=breezeos user-fullname=BreezeOS hostname=breezeos"
+            --bootappend-live "boot=live components username=breezeos user-fullname=BreezeOS user-password=user hostname=breezeos"
 
           # Force one init implementation. The live-build default package
           # selection was pulling live-config-sysvinit alongside systemd-sysv.
@@ -310,7 +312,7 @@ jobs:
             MENU LABEL Boot BreezeOS
             KERNEL /live/$kernel
             INITRD /live/$initrd
-            APPEND boot=live components quiet splash username=breezeos user-fullname=BreezeOS hostname=breezeos
+            APPEND boot=live components quiet splash username=breezeos user-fullname=BreezeOS user-password=user hostname=breezeos
           EOF
 
           xorriso -indev "$iso" -outdev "$temp_dir/breezeOS-boot-fixed.iso" \
