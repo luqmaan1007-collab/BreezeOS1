@@ -74,6 +74,8 @@ jobs:
           set -euxo pipefail
           install -Dm755 .github/breezeos-login/9998-breezeos-login.hook.chroot \
             breezeOS/config/hooks/live/9998-breezeos-login.hook.chroot
+          install -Dm755 .github/breezeos-login/2000-breezeos-password \
+            breezeOS/config/includes.chroot/lib/live/config/2000-breezeos-password
           install -Dm644 .github/breezeos-login/breezeos-liquid-glass.css \
             breezeOS/config/includes.chroot/usr/share/themes/BreezeGlass/gtk-3.0/gtk.css
           cat > breezeOS/config/includes.chroot/usr/share/themes/BreezeGlass/index.theme <<'THEME'
@@ -175,7 +177,8 @@ jobs:
             --apt-recommends false \
             --apt-indices true \
             --security false \
-            --memtest none
+            --memtest none \
+            --bootappend-live "boot=live components username=breezeos user-fullname=BreezeOS"
 
           # Force one init implementation. The live-build default package
           # selection was pulling live-config-sysvinit alongside systemd-sysv.
