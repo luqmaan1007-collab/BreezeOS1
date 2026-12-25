@@ -6,8 +6,7 @@ if [ "$#" -ne 1 ]; then
 fi
 file="$1"
 name="$(basename "$file")"
-ext="${name##*.}"
-ext="$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')"
+ext="$(printf '%s' "${name##*.}" | tr '[:upper:]' '[:lower:]')"
 mkdir -p "$HOME/Applications" "$HOME/Downloads/BreezeOS-Imports"
 case "$ext" in
     exe)
@@ -17,12 +16,24 @@ case "$ext" in
     apk)
         exec /usr/local/bin/breezeos-install-apk "$file"
         ;;
+    deb)
+        exec pkexec apt-get install "$file"
+        ;;
+    appimage)
+        target="$HOME/Applications/$name"
+        install -Dm755 "$file" "$target"
+        exec "$target"
+        ;;
+    run)
+        chmod u+x "$file"
+        exec "$file"
+        ;;
     dmg)
         command -v 7zz >/dev/null 2>&1 || { echo "7zip is not installed."; exit 1; }
         target="$HOME/Applications/${name%.*}-Contents"
         mkdir -p "$target"
         7zz x -y "-o$target" "$file"
-        echo "DMG contents extracted to $target. macOS applications may not run on Linux."
+        echo "DMG contents extracted to $target. macOS applications cannot normally run on Linux."
         ;;
     app)
         target="$HOME/Applications/$name"
@@ -43,7 +54,7 @@ case "$ext" in
         ;;
     *)
         echo "Unsupported format: .$ext"
-        echo "Supported imports: EXE, APK, DMG, APP, IPA"
+        echo "Supported: EXE, APK, DEB, AppImage, RUN, DMG, APP, IPA"
         exit 1
         ;;
 esac

@@ -3,8 +3,13 @@ set -eu
 export XDG_CURRENT_DESKTOP=BreezeOS
 export XDG_SESSION_DESKTOP=breezeos
 export XDG_SESSION_TYPE=wayland
-mkdir -p "$HOME/.config/labwc"
-if [ ! -f "$HOME/.config/labwc/autostart" ]; then
-    printf '%s\n' '/usr/local/bin/breezeos-shell &' > "$HOME/.config/labwc/autostart"
+mkdir -p "$HOME/.config"
+if [ ! -f "$HOME/.config/wayfire.ini" ]; then
+    cp /etc/xdg/wayfire.ini "$HOME/.config/wayfire.ini"
 fi
-exec /usr/bin/labwc
+if ! grep -q '^\[autostart\]' "$HOME/.config/wayfire.ini"; then
+    printf '\n[autostart]\nbreezeos-shell = /usr/local/bin/breezeos-shell\n' >> "$HOME/.config/wayfire.ini"
+elif ! grep -q '^breezeos-shell *=' "$HOME/.config/wayfire.ini"; then
+    printf '\nbreezeos-shell = /usr/local/bin/breezeos-shell\n' >> "$HOME/.config/wayfire.ini"
+fi
+exec /usr/bin/wayfire

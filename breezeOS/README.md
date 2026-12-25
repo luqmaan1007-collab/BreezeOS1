@@ -1,30 +1,21 @@
 # breezeOS build folder
 
-The source project is currently stored in the repository root as
-`breezeOS-file-click-support.zip`. The GitHub Actions workflow expands that ZIP
-into this build directory on the runner, overlays the Waydroid integration below,
-and runs Debian Live Build.
+The source project is stored at the repository root as `breezeOS-file-click-support.zip`. The GitHub Actions workflow extracts the full archive into this directory and builds the OS from its package lists, configuration, scripts, assets, and applications. BreezeOS desktop, login, and app-format integrations are layered onto that extracted source before Debian Live Build creates the ISO.
 
-## Build the ISO
+## Desktop
 
-1. Open **Actions → Build breezeOS ISO**.
-2. Select **Run workflow** (or push a change to the ZIP/workflow).
-3. When the run completes, open its **Artifacts** section and download
-   **breezeOS-amd64-ISO**.
+BreezeOS uses a dedicated Wayfire Wayland session and a custom BreezeOS desktop shell. Wayfire's compositor blur plugin is enabled for translucent desktop surfaces. Blur quality depends on the graphics driver and display backend; QEMU software rendering may look different from physical hardware.
 
-The ISO is an Actions artifact, not committed back into the repository.
+## App formats
 
-## Waydroid
+Linux apps run natively. DEB packages install through apt with authorization. AppImage and RUN files are launched as Linux executables. EXE files are launched with Wine, with application-dependent compatibility. APK files are sent to the Waydroid installer and require kernel binder support.
 
-The ISO contains an installer at `/usr/local/sbin/breezeos-waydroid-install`
-and an APK helper at `/usr/local/bin/breezeos-install-apk`. Install Waydroid
-after booting the ISO, from the desktop's **breezeOS Waydroid Setup** launcher.
+DMG contents and APP bundles can be extracted or copied, but macOS binaries do not run natively on Linux. IPA contents can be extracted for inspection; iOS apps generally cannot run on Linux.
 
-Waydroid requires a working Wayland session and Linux kernel binder/binderfs
-support. The build includes labwc and a Wayland session entry, but hardware,
-kernel configuration, GPU support, and display-manager session selection vary.
-If the host kernel lacks binder support or the desktop is running only X11,
-Waydroid will not start. Android system images are downloaded during first
-initialization; they are not baked into the ISO.
+## Account management
 
-The ISO build itself does not install or initialize Android in the GitHub runner.
+The BreezeOS Accounts application provides local account creation using a privileged helper. SDDM's documented QML theme API exposes authentication and power-management calls, not account creation. A separate privileged greeter service is needed before a secure Create Account action can be wired directly into the login screen.
+
+## System foundation
+
+BreezeOS uses the Linux kernel and Debian Live base packages. Its custom identity is provided by its own desktop shell, Wayland session, login theme, app tools, and system configuration.

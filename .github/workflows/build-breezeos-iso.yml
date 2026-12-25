@@ -63,7 +63,7 @@ jobs:
           # Waydroid prerequisites and Wayland compositor/session
           dbus-user-session
           ca-certificates
-          labwc
+          wayfire
           wayland-protocols
           xwayland
           PACKAGES
@@ -75,7 +75,11 @@ jobs:
           mkdir -p breezeOS/config/includes.chroot/usr/local/bin
           mkdir -p breezeOS/config/includes.chroot/usr/share/applications
           mkdir -p breezeOS/config/includes.chroot/usr/share/wayland-sessions
-          mkdir -p breezeOS/config/includes.chroot/etc/xdg/labwc
+          mkdir -p breezeOS/config/includes.chroot/etc/xdg
+          install -Dm644 .github/breezeos-desktop/wayfire.ini \
+            breezeOS/config/includes.chroot/etc/xdg/wayfire.ini
+          install -Dm644 .github/breezeos-desktop/wayfire.ini \
+            breezeOS/config/includes.chroot/etc/skel/.config/wayfire.ini
           install -Dm755 .github/breezeos-desktop/breezeos-shell.py \
             breezeOS/config/includes.chroot/usr/local/bin/breezeos-shell
           install -Dm755 .github/breezeos-desktop/breezeos-session \
@@ -86,10 +90,9 @@ jobs:
             breezeOS/config/includes.chroot/usr/share/applications/breezeos-install-file.desktop
           install -Dm644 .github/breezeos-desktop/breezeos-wayland.desktop \
             breezeOS/config/includes.chroot/usr/share/wayland-sessions/breezeos.desktop
-          install -Dm644 .github/breezeos-desktop/labwc-autostart \
-            breezeOS/config/includes.chroot/etc/xdg/labwc/autostart
-          install -Dm644 .github/breezeos-desktop/labwc-rc.xml \
-            breezeOS/config/includes.chroot/etc/xdg/labwc/rc.xml
+          grep -qx wayfire breezeOS/config/package-lists/breezeos.list.chroot
+          grep -q '^\[blur\]' .github/breezeos-desktop/wayfire.ini
+          grep -q 'blur_by_default *= *true' .github/breezeos-desktop/wayfire.ini
           cat >> breezeOS/config/package-lists/breezeos.list.chroot <<'PACKAGES'
           python3-gi
           gir1.2-gtk-3.0
