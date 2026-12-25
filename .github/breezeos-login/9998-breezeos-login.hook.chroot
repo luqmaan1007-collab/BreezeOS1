@@ -9,7 +9,7 @@ for group in sudo audio video plugdev netdev; do
         usermod -aG "$group" breezeos
     fi
 done
-printf '%s\n' 'breezeos:breezeos' | chpasswd
+printf '%s\n' 'breezeos:user' | chpasswd
 
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
 cat > /etc/lightdm/lightdm.conf.d/50-breezeos.conf <<'CONF'
